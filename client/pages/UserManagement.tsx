@@ -141,7 +141,10 @@ export default function UserManagement() {
         body: JSON.stringify({
           ...formData,
           role_id: parseInt(formData.role_id),
-          permissions: selectedPermissions,
+          permissions: selectedPermissions.map((p) => {
+            const num = parseInt(p);
+            return !isNaN(num) ? num : 0;
+          }),
         }),
       });
 
