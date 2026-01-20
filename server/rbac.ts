@@ -22,7 +22,7 @@ export async function getUserPermissions(roleId: number): Promise<string[]> {
     // Get permission keys
     const permissions = await db
       .collection("permissions")
-      .find({ _id: { $in: permissionIds } })
+      .find({ permission_id: { $in: permissionIds } })
       .toArray();
 
     return permissions.map((p: any) => p.permission_key);
