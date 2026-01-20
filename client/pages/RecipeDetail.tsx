@@ -342,31 +342,22 @@ export default function RecipeDetail() {
   };
 
   const handleChangeVendor = (newVendorId: string, newPrice: number) => {
-    if (!selectedItemForVendor || !recipe) return;
+    if (!selectedItemForVendor) return;
 
     // Find the selected vendor's name from vendorPrices
     const selectedVendor = vendorPrices.find(vp => vp.vendorId === newVendorId);
     if (!selectedVendor) return;
 
-    // Update the recipe items with the new vendor and price
-    setRecipe(prev => {
-      if (!prev || !prev.items) return prev;
-      return {
-        ...prev,
-        items: prev.items.map(item => {
-          if (item._id === selectedItemForVendor._id || item.rawMaterialId === selectedItemForVendor.rawMaterialId) {
-            return {
-              ...item,
-              vendorId: newVendorId,
-              vendorName: selectedVendor.vendorName,
-              price: newPrice,
-              totalPrice: item.quantity * newPrice,
-            };
-          }
-          return item;
-        }),
-      };
-    });
+    // Store vendor override for this quotation item only
+    const itemKey = selectedItemForVendor.rawMaterialId;
+    setQuotationItemOverrides(prev => ({
+      ...prev,
+      [itemKey]: {
+        vendorId: newVendorId,
+        vendorName: selectedVendor.vendorName,
+        price: newPrice,
+      },
+    }));
 
     toast.success("Vendor changed successfully");
     setShowChangeVendorModal(false);
