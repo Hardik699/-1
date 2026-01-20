@@ -1117,7 +1117,7 @@ export default function RecipeDetail() {
                     selectedItemForVendor.vendorName === vendorPrice.vendorName;
                   return (
                     <div
-                      key={`vendor-${vendorPrice.vendorId}`}
+                      key={vendorPrice._id}
                       className={`border rounded-lg p-4 cursor-pointer transition-all ${
                         isCurrentVendor
                           ? "border-teal-500 bg-teal-50 dark:bg-teal-900/20"
