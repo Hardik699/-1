@@ -761,6 +761,26 @@ export default function RecipeDetail() {
                     />
                   </div>
                   <div>
+                    <label className="text-sm font-medium">Unit *</label>
+                    <select
+                      value={quotationForm.unitId}
+                      onChange={(e) =>
+                        setQuotationForm({
+                          ...quotationForm,
+                          unitId: e.target.value,
+                        })
+                      }
+                      className="w-full mt-1 px-3 py-2 border rounded-md bg-input"
+                    >
+                      <option value="">-- Select a unit --</option>
+                      {units.map((unit) => (
+                        <option key={unit._id} value={unit._id}>
+                          {unit.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
                     <label className="text-sm font-medium">Date *</label>
                     <input
                       type="date"
