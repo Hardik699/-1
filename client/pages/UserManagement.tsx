@@ -133,6 +133,11 @@ export default function UserManagement() {
     }
 
     try {
+      // Filter out invalid permissions (keep only numeric IDs)
+      const validPermissions = selectedPermissions
+        .map((p) => parseInt(p))
+        .filter((num) => !isNaN(num));
+
       const response = await fetch("/api/users", {
         method: "POST",
         headers: {
@@ -141,10 +146,7 @@ export default function UserManagement() {
         body: JSON.stringify({
           ...formData,
           role_id: parseInt(formData.role_id),
-          permissions: selectedPermissions.map((p) => {
-            const num = parseInt(p);
-            return !isNaN(num) ? num : 0;
-          }),
+          permissions: validPermissions,
         }),
       });
 
