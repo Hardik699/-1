@@ -392,11 +392,16 @@ export default function UserManagement() {
               {/* Permissions Display */}
               <div className="mt-6 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
                 <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">
-                  Permissions for Selected Role
+                  Permissions for Selected Role ({permissions.length})
                 </h4>
+                {permissions.length === 0 ? (
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    No permissions available for this role
+                  </p>
+                ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {permissions
-                    .filter((perm) => perm.permission_id) // Only show permissions with valid IDs
+                    .filter((perm) => perm.permission_id || perm._id) // Show permissions with either permission_id or _id
                     .map((perm) => {
                       const permKey = String(perm.permission_id);
                       const isChecked = selectedPermissions.includes(permKey);
@@ -433,6 +438,7 @@ export default function UserManagement() {
                       );
                     })}
                 </div>
+                )}
               </div>
 
               <div className="flex gap-3 pt-4">
