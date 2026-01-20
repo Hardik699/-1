@@ -844,9 +844,9 @@ export default function RecipeDetail() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                    {recipe.items?.map((item, idx) => (
+                    {recipe.items?.map((item) => (
                       <tr
-                        key={idx}
+                        key={item._id || item.rawMaterialId}
                         className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                       >
                         <td className="py-4 px-4">
