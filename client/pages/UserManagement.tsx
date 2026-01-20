@@ -109,18 +109,21 @@ export default function UserManagement() {
     }
   };
 
-  const fetchPermissions = async () => {
+  const fetchPermissionsByRole = async (roleId: string) => {
     try {
-      const response = await fetch("/api/permissions");
+      const response = await fetch(`/api/permissions/role/${roleId}`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       const data = await response.json();
       if (data.success && Array.isArray(data.data)) {
         setPermissions(data.data);
+      } else {
+        setPermissions([]);
       }
     } catch (error) {
-      console.error("Error fetching permissions:", error);
+      console.error("Error fetching permissions for role:", error);
+      setPermissions([]);
     }
   };
 
