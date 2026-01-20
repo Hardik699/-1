@@ -132,6 +132,7 @@ export default function RecipeDetail() {
     createdBy: "",
     phoneNumber: "",
     email: "",
+    unitId: "",
   });
   const [quotationErrors, setQuotationErrors] = useState<
     Record<string, string>
