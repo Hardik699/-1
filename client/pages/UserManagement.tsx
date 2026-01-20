@@ -361,7 +361,7 @@ export default function UserManagement() {
                   >
                     {roles.map((role) => (
                       <option
-                        key={role.role_id}
+                        key={String(role.role_id)}
                         value={role.role_id}
                       >
                         {role.role_name}
