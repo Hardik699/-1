@@ -3,7 +3,14 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, Check, AlertCircle } from "lucide-react";
 import { Layout } from "@/components/Layout";
-import { TableWrapper, TableHeader, TableBody, TableHeadCell, TableRow, TableCell } from "@/components/TableWrapper";
+import {
+  TableWrapper,
+  TableHeader,
+  TableBody,
+  TableHeadCell,
+  TableRow,
+  TableCell,
+} from "@/components/TableWrapper";
 import { Pagination } from "@/components/Pagination";
 import { FilterSearch, FilterSelect } from "@/components/FilterSearch";
 
@@ -44,7 +51,9 @@ export default function CreateCategory() {
 
   // Search state
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState<"" | "active" | "inactive">("");
+  const [filterStatus, setFilterStatus] = useState<"" | "active" | "inactive">(
+    "",
+  );
 
   useEffect(() => {
     const token = localStorage.getItem("auth_token");
@@ -80,7 +89,7 @@ export default function CreateCategory() {
     const isDuplicate = categories.some(
       (cat) =>
         cat.name.toLowerCase() === formData.name.toLowerCase() &&
-        cat._id !== editingId
+        cat._id !== editingId,
     );
     if (isDuplicate) {
       newErrors.name = "Category with this name already exists";
@@ -98,7 +107,9 @@ export default function CreateCategory() {
 
     try {
       const method = editingId ? "PUT" : "POST";
-      const url = editingId ? `/api/categories/${editingId}` : "/api/categories";
+      const url = editingId
+        ? `/api/categories/${editingId}`
+        : "/api/categories";
 
       const response = await fetch(url, {
         method,
@@ -181,7 +192,10 @@ export default function CreateCategory() {
 
   const getFilteredCategories = () => {
     return categories.filter((cat) => {
-      if (searchTerm && !cat.name.toLowerCase().includes(searchTerm.toLowerCase())) {
+      if (
+        searchTerm &&
+        !cat.name.toLowerCase().includes(searchTerm.toLowerCase())
+      ) {
         return false;
       }
       if (filterStatus && cat.status !== filterStatus) {
@@ -324,7 +338,9 @@ export default function CreateCategory() {
                   ) : (
                     <>
                       <Plus className="w-4 h-4" />
-                      <span>{editingId ? "Update Category" : "Create Category"}</span>
+                      <span>
+                        {editingId ? "Update Category" : "Create Category"}
+                      </span>
                     </>
                   )}
                 </button>
@@ -368,7 +384,10 @@ export default function CreateCategory() {
 
           <div className="flex items-center justify-between gap-4 mb-6">
             <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-              All Categories <span className="text-teal-600">({filteredCategories.length})</span>
+              All Categories{" "}
+              <span className="text-teal-600">
+                ({filteredCategories.length})
+              </span>
             </h2>
             <button
               onClick={() => setShowAddForm(true)}
@@ -411,11 +430,12 @@ export default function CreateCategory() {
             </div>
 
             <TableWrapper>
-
               {tableLoading ? (
                 <div className="p-8 text-center">
                   <div className="inline-block w-8 h-8 border-4 border-teal-500 border-t-transparent rounded-full animate-spin" />
-                  <p className="text-slate-600 dark:text-slate-400 mt-2">Loading categories...</p>
+                  <p className="text-slate-600 dark:text-slate-400 mt-2">
+                    Loading categories...
+                  </p>
                 </div>
               ) : paginatedCategories.length === 0 ? (
                 <div className="p-8 text-center text-slate-600 dark:text-slate-400">
@@ -437,18 +457,24 @@ export default function CreateCategory() {
                         <TableRow key={category._id}>
                           <TableCell
                             className="font-medium text-teal-600 dark:text-teal-400 hover:underline cursor-pointer"
-                            onClick={() => navigate(`/category/${category._id}`)}
+                            onClick={() =>
+                              navigate(`/category/${category._id}`)
+                            }
                           >
                             {category.name}
                           </TableCell>
                           <TableCell
                             className="max-w-xs truncate cursor-pointer"
-                            onClick={() => navigate(`/category/${category._id}`)}
+                            onClick={() =>
+                              navigate(`/category/${category._id}`)
+                            }
                           >
                             {category.description || "-"}
                           </TableCell>
                           <TableCell
-                            onClick={() => navigate(`/category/${category._id}`)}
+                            onClick={() =>
+                              navigate(`/category/${category._id}`)
+                            }
                           >
                             <span
                               className={`px-3 py-1 rounded-full text-xs font-semibold ${
@@ -457,11 +483,16 @@ export default function CreateCategory() {
                                   : "bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300"
                               }`}
                             >
-                              {category.status ? category.status.charAt(0).toUpperCase() + category.status.slice(1) : "-"}
+                              {category.status
+                                ? category.status.charAt(0).toUpperCase() +
+                                  category.status.slice(1)
+                                : "-"}
                             </span>
                           </TableCell>
                           <TableCell
-                            onClick={() => navigate(`/category/${category._id}`)}
+                            onClick={() =>
+                              navigate(`/category/${category._id}`)
+                            }
                           >
                             {category.createdBy}
                           </TableCell>
