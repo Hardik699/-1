@@ -117,6 +117,7 @@ export default function RMDetail() {
     vendorId: "",
     quantity: "",
     price: "",
+    billNumber: "",
   });
 
   useEffect(() => {
