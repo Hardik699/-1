@@ -119,6 +119,9 @@ export default function RecipeDetail() {
     useState<RecipeItem | null>(null);
   const [vendorPrices, setVendorPrices] = useState<VendorPrice[]>([]);
   const [selectedVendorId, setSelectedVendorId] = useState<string>("");
+  const [quotationItemOverrides, setQuotationItemOverrides] = useState<
+    Record<string, { vendorId: string; vendorName: string; price: number }>
+  >({});
 
   // Quotation Form
   const [quotationForm, setQuotationForm] = useState({
@@ -129,6 +132,7 @@ export default function RecipeDetail() {
     createdBy: "",
     phoneNumber: "",
     email: "",
+    unitId: "",
   });
   const [quotationErrors, setQuotationErrors] = useState<
     Record<string, string>
@@ -304,6 +308,17 @@ export default function RecipeDetail() {
     if (!recipe) return;
 
     try {
+      // Apply vendor overrides to items
+      const itemsForQuotation = (recipe.items || []).map(item => {
+        const override = quotationItemOverrides[item.rawMaterialId];
+        return {
+          rawMaterialId: item.rawMaterialId,
+          vendorId: override?.vendorId || item.vendorId || "",
+          quantity: item.quantity,
+          price: override?.price ?? item.price,
+        };
+      });
+
       const response = await fetch("/api/quotations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -311,8 +326,8 @@ export default function RecipeDetail() {
           recipeId: recipe._id,
           ...quotationForm,
           quantity: Number(quotationForm.quantity),
-          unitId: recipe.unitId,
-          items: recipe.items || [],
+          unitId: quotationForm.unitId || recipe.unitId,
+          items: itemsForQuotation,
         }),
       });
 
@@ -328,7 +343,10 @@ export default function RecipeDetail() {
           createdBy: quotationForm.createdBy,
           phoneNumber: "",
           email: "",
+          unitId: "",
         });
+        // Clear vendor overrides after successful quotation creation
+        setQuotationItemOverrides({});
         fetchQuotations();
       } else {
         toast.error(data.message || "Failed to create quotation");
@@ -338,35 +356,28 @@ export default function RecipeDetail() {
     }
   };
 
-  const handleChangeVendor = async (newVendorId: string, newPrice: number) => {
-    if (!selectedItemForVendor || !recipe) return;
+  const handleChangeVendor = (newVendorId: string, newPrice: number) => {
+    if (!selectedItemForVendor) return;
 
-    try {
-      const response = await fetch(
-        `/api/quotations/${selectedItemForVendor._id}/items/${selectedItemForVendor._id}/change-vendor`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            newVendorId,
-            newPrice,
-            quotationId: recipe._id,
-            rawMaterialId: selectedItemForVendor.rawMaterialId,
-            changedBy: localStorage.getItem("username") || "System",
-          }),
-        },
-      );
+    // Find the selected vendor's name from vendorPrices
+    const selectedVendor = vendorPrices.find(vp => vp.vendorId === newVendorId);
+    if (!selectedVendor) return;
 
-      const data = await response.json();
-      if (data.success) {
-        toast.success("Vendor changed successfully");
-        setShowChangeVendorModal(false);
-        setSelectedItemForVendor(null);
-        fetchQuotations();
-      }
-    } catch (error) {
-      toast.error("Failed to change vendor");
-    }
+    // Store vendor override for this quotation item only
+    const itemKey = selectedItemForVendor.rawMaterialId;
+    setQuotationItemOverrides(prev => ({
+      ...prev,
+      [itemKey]: {
+        vendorId: newVendorId,
+        vendorName: selectedVendor.vendorName,
+        price: newPrice,
+      },
+    }));
+
+    toast.success("Vendor changed successfully");
+    setShowChangeVendorModal(false);
+    setSelectedItemForVendor(null);
+    setSelectedVendorId("");
   };
 
   const handlePrintRecipePDF = () => {
@@ -751,6 +762,26 @@ export default function RecipeDetail() {
                     />
                   </div>
                   <div>
+                    <label className="text-sm font-medium">Unit *</label>
+                    <select
+                      value={quotationForm.unitId}
+                      onChange={(e) =>
+                        setQuotationForm({
+                          ...quotationForm,
+                          unitId: e.target.value,
+                        })
+                      }
+                      className="w-full mt-1 px-3 py-2 border rounded-md bg-input"
+                    >
+                      <option value="">-- Select a unit --</option>
+                      {units.map((unit) => (
+                        <option key={unit._id} value={unit._id}>
+                          {unit.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
                     <label className="text-sm font-medium">Date *</label>
                     <input
                       type="date"
@@ -818,7 +849,8 @@ export default function RecipeDetail() {
             )}
 
             {/* RM Table for Quotation */}
-            <div className="bg-card rounded-lg p-6 border">
+            {showQuotationForm && (
+              <div className="bg-card rounded-lg p-6 border">
               <h3 className="text-lg font-semibold mb-4">Recipe Materials</h3>
               <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
                 <table className="w-full">
@@ -845,52 +877,69 @@ export default function RecipeDetail() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                    {recipe.items?.map((item) => (
-                      <tr
-                        key={item._id || item.rawMaterialId}
-                        className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
-                      >
-                        <td className="py-4 px-4">
-                          <p className="font-medium text-slate-900 dark:text-white">
-                            {item.rawMaterialName}
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                            {item.rawMaterialCode}
-                          </p>
-                        </td>
-                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300 font-medium">
-                          {item.quantity}
-                        </td>
-                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300">
-                          {item.unitName || "-"}
-                        </td>
-                        <td className="py-4 px-4 text-right text-slate-900 dark:text-white font-medium">
-                          ₹{item.price.toFixed(2)}
-                        </td>
-                        <td className="py-4 px-4 text-right font-semibold text-teal-600 dark:text-teal-400">
-                          ₹{item.totalPrice.toFixed(2)}
-                        </td>
-                        <td className="py-4 px-4 text-center">
-                          <Button
-                            onClick={() => {
-                              setSelectedItemForVendor(item);
-                              setShowChangeVendorModal(true);
-                              fetchVendorPricesForRawMaterial(
-                                item.rawMaterialId,
-                              );
-                            }}
-                            variant="outline"
-                            size="sm"
-                          >
-                            Change Vendor
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
+                    {recipe.items?.map((item) => {
+                      const override = quotationItemOverrides[item.rawMaterialId];
+                      const displayPrice = override?.price ?? item.price;
+                      const displayTotal = item.quantity * displayPrice;
+
+                      return (
+                        <tr
+                          key={item._id || item.rawMaterialId}
+                          className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                        >
+                          <td className="py-4 px-4">
+                            <p className="font-medium text-slate-900 dark:text-white">
+                              {item.rawMaterialName}
+                            </p>
+                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                              {item.rawMaterialCode}
+                            </p>
+                            {override && (
+                              <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
+                                ✓ Vendor changed
+                              </p>
+                            )}
+                          </td>
+                          <td className="py-4 px-4 text-slate-700 dark:text-slate-300 font-medium">
+                            {item.quantity}
+                          </td>
+                          <td className="py-4 px-4 text-slate-700 dark:text-slate-300">
+                            {item.unitName || "-"}
+                          </td>
+                          <td className="py-4 px-4 text-right text-slate-900 dark:text-white font-medium">
+                            ₹{displayPrice.toFixed(2)}
+                            {override && (
+                              <p className="text-xs text-slate-600 dark:text-slate-400 line-through">
+                                ₹{item.price.toFixed(2)}
+                              </p>
+                            )}
+                          </td>
+                          <td className="py-4 px-4 text-right font-semibold text-teal-600 dark:text-teal-400">
+                            ₹{displayTotal.toFixed(2)}
+                          </td>
+                          <td className="py-4 px-4 text-center">
+                            <Button
+                              onClick={() => {
+                                setSelectedItemForVendor(item);
+                                setShowChangeVendorModal(true);
+                                fetchVendorPricesForRawMaterial(
+                                  item.rawMaterialId,
+                                );
+                              }}
+                              variant="outline"
+                              size="sm"
+                            >
+                              Change Vendor
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             </div>
+            )}
           </div>
         )}
 
@@ -1126,22 +1175,28 @@ export default function RecipeDetail() {
                       className="w-full px-4 py-3 border-2 border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 dark:focus:ring-teal-900"
                     >
                       <option value="">-- Select a vendor --</option>
-                      {vendorPrices.map((vendorPrice) => {
-                        const isCurrentVendor =
-                          selectedItemForVendor.vendorId ===
-                            vendorPrice.vendorId ||
-                          selectedItemForVendor.vendorName ===
-                            vendorPrice.vendorName;
-                        return (
-                          <option
-                            key={vendorPrice._id}
-                            value={vendorPrice.vendorId}
-                          >
-                            {vendorPrice.vendorName}
-                            {isCurrentVendor ? " (Current)" : ""}
-                          </option>
-                        );
-                      })}
+                      {vendorPrices
+                        .reduce((seen: { vendorId: string; vendorName: string }[], vp) => {
+                          const exists = seen.some((v) => v.vendorId === vp.vendorId);
+                          if (!exists) {
+                            seen.push({ vendorId: vp.vendorId, vendorName: vp.vendorName });
+                          }
+                          return seen;
+                        }, [])
+                        .map((uniqueVendor) => {
+                          const isCurrentVendor =
+                            selectedItemForVendor.vendorId ===
+                            uniqueVendor.vendorId;
+                          return (
+                            <option
+                              key={uniqueVendor.vendorId}
+                              value={uniqueVendor.vendorId}
+                            >
+                              {uniqueVendor.vendorName}
+                              {isCurrentVendor ? " (Current)" : ""}
+                            </option>
+                          );
+                        })}
                     </select>
                   </div>
 
@@ -1257,7 +1312,7 @@ export default function RecipeDetail() {
                         );
                         if (selectedVendor) {
                           handleChangeVendor(
-                            selectedVendor.vendorId,
+                            selectedVendorId,
                             selectedVendor.price,
                           );
                         }
