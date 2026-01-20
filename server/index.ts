@@ -203,6 +203,7 @@ export async function createServer() {
   app.delete("/api/users/:userId", handleDeleteUser);
   app.get("/api/roles", handleGetRoles);
   app.get("/api/permissions", handleGetPermissions);
+  app.get("/api/permissions/role/:roleId", handleGetPermissionsByRole);
 
   return app;
 }
