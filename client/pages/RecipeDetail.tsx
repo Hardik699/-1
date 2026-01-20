@@ -1126,22 +1126,28 @@ export default function RecipeDetail() {
                       className="w-full px-4 py-3 border-2 border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 dark:focus:ring-teal-900"
                     >
                       <option value="">-- Select a vendor --</option>
-                      {vendorPrices.map((vendorPrice) => {
-                        const isCurrentVendor =
-                          selectedItemForVendor.vendorId ===
-                            vendorPrice.vendorId ||
-                          selectedItemForVendor.vendorName ===
-                            vendorPrice.vendorName;
-                        return (
-                          <option
-                            key={vendorPrice._id}
-                            value={vendorPrice.vendorId}
-                          >
-                            {vendorPrice.vendorName}
-                            {isCurrentVendor ? " (Current)" : ""}
-                          </option>
-                        );
-                      })}
+                      {vendorPrices
+                        .reduce((seen: { vendorId: string; vendorName: string }[], vp) => {
+                          const exists = seen.some((v) => v.vendorId === vp.vendorId);
+                          if (!exists) {
+                            seen.push({ vendorId: vp.vendorId, vendorName: vp.vendorName });
+                          }
+                          return seen;
+                        }, [])
+                        .map((uniqueVendor) => {
+                          const isCurrentVendor =
+                            selectedItemForVendor.vendorId ===
+                            uniqueVendor.vendorId;
+                          return (
+                            <option
+                              key={uniqueVendor.vendorId}
+                              value={uniqueVendor.vendorId}
+                            >
+                              {uniqueVendor.vendorName}
+                              {isCurrentVendor ? " (Current)" : ""}
+                            </option>
+                          );
+                        })}
                     </select>
                   </div>
 
