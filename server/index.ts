@@ -70,6 +70,7 @@ import {
   handleDeleteUser,
   handleGetRoles,
   handleGetPermissions,
+  handleGetPermissionsByRole,
 } from "./routes/users";
 import { requirePermission } from "./middleware/authMiddleware";
 
