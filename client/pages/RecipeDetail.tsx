@@ -326,7 +326,7 @@ export default function RecipeDetail() {
           recipeId: recipe._id,
           ...quotationForm,
           quantity: Number(quotationForm.quantity),
-          unitId: recipe.unitId,
+          unitId: quotationForm.unitId || recipe.unitId,
           items: itemsForQuotation,
         }),
       });
