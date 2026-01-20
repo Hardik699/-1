@@ -338,35 +338,37 @@ export default function RecipeDetail() {
     }
   };
 
-  const handleChangeVendor = async (newVendorId: string, newPrice: number) => {
+  const handleChangeVendor = (newVendorId: string, newPrice: number) => {
     if (!selectedItemForVendor || !recipe) return;
 
-    try {
-      const response = await fetch(
-        `/api/quotations/${selectedItemForVendor._id}/items/${selectedItemForVendor._id}/change-vendor`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            newVendorId,
-            newPrice,
-            quotationId: recipe._id,
-            rawMaterialId: selectedItemForVendor.rawMaterialId,
-            changedBy: localStorage.getItem("username") || "System",
-          }),
-        },
-      );
+    // Find the selected vendor's name from vendorPrices
+    const selectedVendor = vendorPrices.find(vp => vp.vendorId === newVendorId);
+    if (!selectedVendor) return;
 
-      const data = await response.json();
-      if (data.success) {
-        toast.success("Vendor changed successfully");
-        setShowChangeVendorModal(false);
-        setSelectedItemForVendor(null);
-        fetchQuotations();
-      }
-    } catch (error) {
-      toast.error("Failed to change vendor");
-    }
+    // Update the recipe items with the new vendor and price
+    setRecipe(prev => {
+      if (!prev || !prev.items) return prev;
+      return {
+        ...prev,
+        items: prev.items.map(item => {
+          if (item._id === selectedItemForVendor._id || item.rawMaterialId === selectedItemForVendor.rawMaterialId) {
+            return {
+              ...item,
+              vendorId: newVendorId,
+              vendorName: selectedVendor.vendorName,
+              price: newPrice,
+              totalPrice: item.quantity * newPrice,
+            };
+          }
+          return item;
+        }),
+      };
+    });
+
+    toast.success("Vendor changed successfully");
+    setShowChangeVendorModal(false);
+    setSelectedItemForVendor(null);
+    setSelectedVendorId("");
   };
 
   const handlePrintRecipePDF = () => {
