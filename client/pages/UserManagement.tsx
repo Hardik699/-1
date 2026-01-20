@@ -377,13 +377,13 @@ export default function UserManagement() {
                   Permissions for Selected Role
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {permissions.map((perm) => {
+                  {permissions.map((perm, idx) => {
                     const isChecked = selectedPermissions.includes(
                       perm.permission_id,
                     );
                     return (
                       <label
-                        key={perm.permission_id}
+                        key={perm.permission_id || `perm-${idx}`}
                         className={`flex items-start gap-3 p-3 rounded cursor-pointer transition-all border ${
                           isChecked
                             ? "bg-teal-50 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700"
