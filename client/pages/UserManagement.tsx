@@ -227,12 +227,13 @@ export default function UserManagement() {
     return roles.find((r) => r.role_id === roleId)?.role_name || "Unknown";
   };
 
-  const handleTogglePermission = (permissionId: number) => {
-    setSelectedPermissions((prev) =>
-      prev.includes(permissionId)
-        ? prev.filter((id) => id !== permissionId)
-        : [...prev, permissionId],
-    );
+  const handleTogglePermission = (permissionId: number | string) => {
+    setSelectedPermissions((prev) => {
+      const numId = typeof permissionId === "string" ? parseInt(permissionId) : permissionId;
+      return prev.includes(numId)
+        ? prev.filter((id) => id !== numId)
+        : [...prev, numId];
+    });
   };
 
   const paginatedUsers = users.slice(
