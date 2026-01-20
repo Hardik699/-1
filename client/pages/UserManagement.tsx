@@ -383,28 +383,28 @@ export default function UserManagement() {
                   Permissions for Selected Role
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {permissions.map((perm, idx) => {
-                    // Use permission_id if available, otherwise use the index as fallback
-                    const permId = perm.permission_id ?? (1000 + idx);
-                    const permKey = String(permId);
-                    const isChecked = selectedPermissions.includes(permKey);
-                    return (
-                      <label
-                        key={permKey}
-                        className={`flex items-start gap-3 p-3 rounded cursor-pointer transition-all border ${
-                          isChecked
-                            ? "bg-teal-50 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700"
-                            : "border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700/50"
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() =>
-                            handleTogglePermission(permKey)
-                          }
-                          className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
-                        />
+                  {permissions
+                    .filter((perm) => perm.permission_id) // Only show permissions with valid IDs
+                    .map((perm) => {
+                      const permKey = String(perm.permission_id);
+                      const isChecked = selectedPermissions.includes(permKey);
+                      return (
+                        <label
+                          key={permKey}
+                          className={`flex items-start gap-3 p-3 rounded cursor-pointer transition-all border ${
+                            isChecked
+                              ? "bg-teal-50 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700"
+                              : "border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700/50"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() =>
+                              handleTogglePermission(permKey)
+                            }
+                            className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
+                          />
                         <div className="flex-1 min-w-0">
                           <p
                             className={`text-sm font-medium ${
