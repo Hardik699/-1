@@ -118,6 +118,7 @@ export default function RecipeDetail() {
   const [selectedItemForVendor, setSelectedItemForVendor] =
     useState<RecipeItem | null>(null);
   const [vendorPrices, setVendorPrices] = useState<VendorPrice[]>([]);
+  const [selectedVendorId, setSelectedVendorId] = useState<string>("");
 
   // Quotation Form
   const [quotationForm, setQuotationForm] = useState({
