@@ -343,6 +343,7 @@ export default function RecipeDetail() {
           createdBy: quotationForm.createdBy,
           phoneNumber: "",
           email: "",
+          unitId: "",
         });
         // Clear vendor overrides after successful quotation creation
         setQuotationItemOverrides({});
