@@ -378,12 +378,11 @@ export default function UserManagement() {
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {permissions.map((perm, idx) => {
-                    const isChecked = selectedPermissions.includes(
-                      perm.permission_id,
-                    );
+                    const permId = perm.permission_id || idx;
+                    const isChecked = selectedPermissions.includes(permId);
                     return (
                       <label
-                        key={perm.permission_id || `perm-${idx}`}
+                        key={`perm-${permId}`}
                         className={`flex items-start gap-3 p-3 rounded cursor-pointer transition-all border ${
                           isChecked
                             ? "bg-teal-50 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700"
@@ -394,7 +393,7 @@ export default function UserManagement() {
                           type="checkbox"
                           checked={isChecked}
                           onChange={() =>
-                            handleTogglePermission(perm.permission_id)
+                            handleTogglePermission(permId)
                           }
                           className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
                         />
