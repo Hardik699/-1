@@ -403,7 +403,7 @@ export default function UserManagement() {
                   {permissions
                     .filter((perm) => perm.permission_id || perm._id) // Show permissions with either permission_id or _id
                     .map((perm) => {
-                      const permKey = String(perm.permission_id);
+                      const permKey = String(perm.permission_id || perm._id);
                       const isChecked = selectedPermissions.includes(permKey);
                       return (
                         <label
