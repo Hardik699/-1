@@ -841,48 +841,64 @@ export default function RecipeDetail() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                    {recipe.items?.map((item) => (
-                      <tr
-                        key={item._id || item.rawMaterialId}
-                        className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
-                      >
-                        <td className="py-4 px-4">
-                          <p className="font-medium text-slate-900 dark:text-white">
-                            {item.rawMaterialName}
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                            {item.rawMaterialCode}
-                          </p>
-                        </td>
-                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300 font-medium">
-                          {item.quantity}
-                        </td>
-                        <td className="py-4 px-4 text-slate-700 dark:text-slate-300">
-                          {item.unitName || "-"}
-                        </td>
-                        <td className="py-4 px-4 text-right text-slate-900 dark:text-white font-medium">
-                          ₹{item.price.toFixed(2)}
-                        </td>
-                        <td className="py-4 px-4 text-right font-semibold text-teal-600 dark:text-teal-400">
-                          ₹{item.totalPrice.toFixed(2)}
-                        </td>
-                        <td className="py-4 px-4 text-center">
-                          <Button
-                            onClick={() => {
-                              setSelectedItemForVendor(item);
-                              setShowChangeVendorModal(true);
-                              fetchVendorPricesForRawMaterial(
-                                item.rawMaterialId,
-                              );
-                            }}
-                            variant="outline"
-                            size="sm"
-                          >
-                            Change Vendor
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
+                    {recipe.items?.map((item) => {
+                      const override = quotationItemOverrides[item.rawMaterialId];
+                      const displayPrice = override?.price ?? item.price;
+                      const displayTotal = item.quantity * displayPrice;
+
+                      return (
+                        <tr
+                          key={item._id || item.rawMaterialId}
+                          className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                        >
+                          <td className="py-4 px-4">
+                            <p className="font-medium text-slate-900 dark:text-white">
+                              {item.rawMaterialName}
+                            </p>
+                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                              {item.rawMaterialCode}
+                            </p>
+                            {override && (
+                              <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
+                                ✓ Vendor changed
+                              </p>
+                            )}
+                          </td>
+                          <td className="py-4 px-4 text-slate-700 dark:text-slate-300 font-medium">
+                            {item.quantity}
+                          </td>
+                          <td className="py-4 px-4 text-slate-700 dark:text-slate-300">
+                            {item.unitName || "-"}
+                          </td>
+                          <td className="py-4 px-4 text-right text-slate-900 dark:text-white font-medium">
+                            ₹{displayPrice.toFixed(2)}
+                            {override && (
+                              <p className="text-xs text-slate-600 dark:text-slate-400 line-through">
+                                ₹{item.price.toFixed(2)}
+                              </p>
+                            )}
+                          </td>
+                          <td className="py-4 px-4 text-right font-semibold text-teal-600 dark:text-teal-400">
+                            ₹{displayTotal.toFixed(2)}
+                          </td>
+                          <td className="py-4 px-4 text-center">
+                            <Button
+                              onClick={() => {
+                                setSelectedItemForVendor(item);
+                                setShowChangeVendorModal(true);
+                                fetchVendorPricesForRawMaterial(
+                                  item.rawMaterialId,
+                                );
+                              }}
+                              variant="outline"
+                              size="sm"
+                            >
+                              Change Vendor
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
