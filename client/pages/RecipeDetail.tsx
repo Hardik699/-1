@@ -119,6 +119,9 @@ export default function RecipeDetail() {
     useState<RecipeItem | null>(null);
   const [vendorPrices, setVendorPrices] = useState<VendorPrice[]>([]);
   const [selectedVendorId, setSelectedVendorId] = useState<string>("");
+  const [quotationItemOverrides, setQuotationItemOverrides] = useState<
+    Record<string, { vendorId: string; vendorName: string; price: number }>
+  >({});
 
   // Quotation Form
   const [quotationForm, setQuotationForm] = useState({
