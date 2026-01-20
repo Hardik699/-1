@@ -106,8 +106,72 @@ export const handleGetQuotation: RequestHandler = async (req, res) => {
             as: "items",
           },
         },
+        {
+          $addFields: {
+            items: {
+              $map: {
+                input: "$items",
+                as: "item",
+                in: {
+                  $mergeObjects: [
+                    "$$item",
+                    {
+                      $cond: [
+                        { $eq: ["$$item.rawMaterialId", null] },
+                        {},
+                        {
+                          rawMaterialId: "$$item.rawMaterialId",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        },
       ])
       .toArray();
+
+    // Fetch raw material details for items
+    if (quotation.length > 0) {
+      const items = quotation[0].items || [];
+      const rawMaterialIds = items.map((item: any) => new ObjectId(item.rawMaterialId)).filter((id: any) => ObjectId.isValid(id));
+
+      if (rawMaterialIds.length > 0) {
+        const rawMaterials = await db
+          .collection("raw_materials")
+          .find({ _id: { $in: rawMaterialIds } })
+          .toArray();
+
+        const unitsIds = new Set<string>();
+        items.forEach((item: any) => {
+          if (item.unitId) unitsIds.add(item.unitId.toString());
+        });
+
+        const units = await db
+          .collection("units")
+          .find({ _id: { $in: Array.from(unitsIds).map(id => new ObjectId(id)) } })
+          .toArray();
+
+        // Enhance items with raw material and unit info
+        quotation[0].items = items.map((item: any) => {
+          const rawMaterial = rawMaterials.find(
+            (rm) => rm._id.toString() === (typeof item.rawMaterialId === 'string' ? item.rawMaterialId : item.rawMaterialId.toString())
+          );
+          const unit = units.find(
+            (u) => u._id.toString() === (typeof item.unitId === 'string' ? item.unitId : item.unitId?.toString())
+          );
+
+          return {
+            ...item,
+            rawMaterialName: rawMaterial?.name || item.rawMaterialName || "Unknown",
+            rawMaterialCode: rawMaterial?.code || item.rawMaterialCode || "-",
+            unitName: unit?.name || item.unitName || "-",
+          };
+        });
+      }
+    }
 
     if (!quotation.length) {
       return res
