@@ -359,9 +359,9 @@ export default function UserManagement() {
                     }}
                     className="w-full px-4 py-2.5 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                   >
-                    {roles.map((role, idx) => (
+                    {roles.map((role) => (
                       <option
-                        key={`role-${role.role_id}-${idx}`}
+                        key={role.role_id}
                         value={role.role_id}
                       >
                         {role.role_name}
