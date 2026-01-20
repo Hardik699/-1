@@ -1265,7 +1265,7 @@ export default function RecipeDetail() {
                         );
                         if (selectedVendor) {
                           handleChangeVendor(
-                            selectedVendor.vendorId,
+                            selectedVendorId,
                             selectedVendor.price,
                           );
                         }
