@@ -849,7 +849,8 @@ export default function RecipeDetail() {
             )}
 
             {/* RM Table for Quotation */}
-            <div className="bg-card rounded-lg p-6 border">
+            {showQuotationForm && (
+              <div className="bg-card rounded-lg p-6 border">
               <h3 className="text-lg font-semibold mb-4">Recipe Materials</h3>
               <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700">
                 <table className="w-full">
@@ -938,6 +939,7 @@ export default function RecipeDetail() {
                 </table>
               </div>
             </div>
+            )}
           </div>
         )}
 
