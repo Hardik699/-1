@@ -116,9 +116,12 @@ export default function UserManagement() {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       const data = await response.json();
+      console.log("Permissions response:", data);
       if (data.success && Array.isArray(data.data)) {
+        console.log("Permissions loaded:", data.data);
         setPermissions(data.data);
       } else {
+        console.log("No permissions found for role", roleId);
         setPermissions([]);
       }
     } catch (error) {
