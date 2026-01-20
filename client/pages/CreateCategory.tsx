@@ -1,7 +1,11 @@
 import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Edit2, Trash2, Check, AlertCircle, Plus, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Plus, Check, AlertCircle } from "lucide-react";
 import { Layout } from "@/components/Layout";
+import { TableWrapper, TableHeader, TableBody, TableHeadCell, TableRow, TableCell } from "@/components/TableWrapper";
+import { Pagination } from "@/components/Pagination";
+import { FilterSearch, FilterSelect } from "@/components/FilterSearch";
 
 interface Category {
   _id: string;
