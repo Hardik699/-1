@@ -65,8 +65,14 @@ export default function UserManagement() {
 
     fetchUsers();
     fetchRoles();
-    fetchPermissions();
   }, [hasPermission, navigate]);
+
+  useEffect(() => {
+    // Fetch permissions for the selected role
+    if (formData.role_id) {
+      fetchPermissionsByRole(formData.role_id);
+    }
+  }, [formData.role_id]);
 
   const fetchUsers = async () => {
     try {
@@ -103,18 +109,24 @@ export default function UserManagement() {
     }
   };
 
-  const fetchPermissions = async () => {
+  const fetchPermissionsByRole = async (roleId: string) => {
     try {
-      const response = await fetch("/api/permissions");
+      const response = await fetch(`/api/permissions/role/${roleId}`);
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
       const data = await response.json();
+      console.log("Permissions response:", data);
       if (data.success && Array.isArray(data.data)) {
+        console.log("Permissions loaded:", data.data);
         setPermissions(data.data);
+      } else {
+        console.log("No permissions found for role", roleId);
+        setPermissions([]);
       }
     } catch (error) {
-      console.error("Error fetching permissions:", error);
+      console.error("Error fetching permissions for role:", error);
+      setPermissions([]);
     }
   };
 
@@ -380,13 +392,18 @@ export default function UserManagement() {
               {/* Permissions Display */}
               <div className="mt-6 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg border border-slate-200 dark:border-slate-600">
                 <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-4">
-                  Permissions for Selected Role
+                  Permissions for Selected Role ({permissions.length})
                 </h4>
+                {permissions.length === 0 ? (
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    No permissions available for this role
+                  </p>
+                ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {permissions
-                    .filter((perm) => perm.permission_id) // Only show permissions with valid IDs
+                    .filter((perm) => perm.permission_id || perm._id) // Show permissions with either permission_id or _id
                     .map((perm) => {
-                      const permKey = String(perm.permission_id);
+                      const permKey = String(perm.permission_id || perm._id);
                       const isChecked = selectedPermissions.includes(permKey);
                       return (
                         <label
@@ -421,6 +438,7 @@ export default function UserManagement() {
                       );
                     })}
                 </div>
+                )}
               </div>
 
               <div className="flex gap-3 pt-4">
