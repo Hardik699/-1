@@ -1031,10 +1031,12 @@ export default function RecipeDetail() {
 
       {/* Change Vendor Modal */}
       {showChangeVendorModal && selectedItemForVendor && (
-        <Modal onClose={() => {
-          setShowChangeVendorModal(false);
-          setSelectedVendorId("");
-        }}>
+        <Modal
+          onClose={() => {
+            setShowChangeVendorModal(false);
+            setSelectedVendorId("");
+          }}
+        >
           <div className="bg-card rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-700">
             {/* Header */}
             <div className="p-6 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between sticky top-0 bg-card">
@@ -1070,7 +1072,9 @@ export default function RecipeDetail() {
                     </p>
                     <p className="font-bold text-slate-900 dark:text-white text-lg">
                       {selectedItemForVendor.quantity}{" "}
-                      <span className="text-sm">{selectedItemForVendor.unitName}</span>
+                      <span className="text-sm">
+                        {selectedItemForVendor.unitName}
+                      </span>
                     </p>
                   </div>
                   <div>
@@ -1104,11 +1108,10 @@ export default function RecipeDetail() {
               {vendorPrices.length === 0 ? (
                 <div className="text-center py-12 text-slate-500 dark:text-slate-400">
                   <AlertCircle size={40} className="mx-auto mb-4 opacity-50" />
-                  <p className="text-lg font-medium">
-                    No vendor history found
-                  </p>
+                  <p className="text-lg font-medium">No vendor history found</p>
                   <p className="text-sm mt-2">
-                    This raw material has not been purchased from any vendor yet.
+                    This raw material has not been purchased from any vendor
+                    yet.
                   </p>
                 </div>
               ) : (
@@ -1125,10 +1128,15 @@ export default function RecipeDetail() {
                       <option value="">-- Select a vendor --</option>
                       {vendorPrices.map((vendorPrice) => {
                         const isCurrentVendor =
-                          selectedItemForVendor.vendorId === vendorPrice.vendorId ||
-                          selectedItemForVendor.vendorName === vendorPrice.vendorName;
+                          selectedItemForVendor.vendorId ===
+                            vendorPrice.vendorId ||
+                          selectedItemForVendor.vendorName ===
+                            vendorPrice.vendorName;
                         return (
-                          <option key={vendorPrice._id} value={vendorPrice.vendorId}>
+                          <option
+                            key={vendorPrice._id}
+                            value={vendorPrice.vendorId}
+                          >
                             {vendorPrice.vendorName}
                             {isCurrentVendor ? " (Current)" : ""}
                           </option>
@@ -1227,7 +1235,11 @@ export default function RecipeDetail() {
                                   New Total Cost
                                 </p>
                                 <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                                  ₹{(vendorPrice.price * selectedItemForVendor.quantity).toFixed(2)}
+                                  ₹
+                                  {(
+                                    vendorPrice.price *
+                                    selectedItemForVendor.quantity
+                                  ).toFixed(2)}
                                 </p>
                               </div>
                             </div>

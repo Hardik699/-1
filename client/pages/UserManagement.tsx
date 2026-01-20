@@ -400,28 +400,26 @@ export default function UserManagement() {
                           <input
                             type="checkbox"
                             checked={isChecked}
-                            onChange={() =>
-                              handleTogglePermission(permKey)
-                            }
+                            onChange={() => handleTogglePermission(permKey)}
                             className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
                           />
-                        <div className="flex-1 min-w-0">
-                          <p
-                            className={`text-sm font-medium ${
-                              isChecked
-                                ? "text-teal-700 dark:text-teal-300"
-                                : "text-slate-700 dark:text-slate-300"
-                            }`}
-                          >
-                            {perm.description}
-                          </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
-                            {perm.permission_key}
-                          </p>
-                        </div>
-                      </label>
-                    );
-                  })}
+                          <div className="flex-1 min-w-0">
+                            <p
+                              className={`text-sm font-medium ${
+                                isChecked
+                                  ? "text-teal-700 dark:text-teal-300"
+                                  : "text-slate-700 dark:text-slate-300"
+                              }`}
+                            >
+                              {perm.description}
+                            </p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                              {perm.permission_key}
+                            </p>
+                          </div>
+                        </label>
+                      );
+                    })}
                 </div>
               </div>
 
