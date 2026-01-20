@@ -307,6 +307,17 @@ export default function RecipeDetail() {
     if (!recipe) return;
 
     try {
+      // Apply vendor overrides to items
+      const itemsForQuotation = (recipe.items || []).map(item => {
+        const override = quotationItemOverrides[item.rawMaterialId];
+        return {
+          rawMaterialId: item.rawMaterialId,
+          vendorId: override?.vendorId || item.vendorId || "",
+          quantity: item.quantity,
+          price: override?.price ?? item.price,
+        };
+      });
+
       const response = await fetch("/api/quotations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -315,7 +326,7 @@ export default function RecipeDetail() {
           ...quotationForm,
           quantity: Number(quotationForm.quantity),
           unitId: recipe.unitId,
-          items: recipe.items || [],
+          items: itemsForQuotation,
         }),
       });
 
@@ -332,6 +343,8 @@ export default function RecipeDetail() {
           phoneNumber: "",
           email: "",
         });
+        // Clear vendor overrides after successful quotation creation
+        setQuotationItemOverrides({});
         fetchQuotations();
       } else {
         toast.error(data.message || "Failed to create quotation");
