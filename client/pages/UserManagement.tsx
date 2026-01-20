@@ -48,7 +48,7 @@ export default function UserManagement() {
   );
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [selectedPermissions, setSelectedPermissions] = useState<number[]>([]);
+  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
 
   const [formData, setFormData] = useState({
     username: "",
@@ -133,6 +133,11 @@ export default function UserManagement() {
     }
 
     try {
+      // Filter out invalid permissions (keep only numeric IDs)
+      const validPermissions = selectedPermissions
+        .map((p) => parseInt(p))
+        .filter((num) => !isNaN(num));
+
       const response = await fetch("/api/users", {
         method: "POST",
         headers: {
@@ -141,7 +146,7 @@ export default function UserManagement() {
         body: JSON.stringify({
           ...formData,
           role_id: parseInt(formData.role_id),
-          permissions: selectedPermissions,
+          permissions: validPermissions,
         }),
       });
 
@@ -227,11 +232,12 @@ export default function UserManagement() {
     return roles.find((r) => r.role_id === roleId)?.role_name || "Unknown";
   };
 
-  const handleTogglePermission = (permissionId: number) => {
+  const handleTogglePermission = (permissionId: string | number) => {
+    const strId = String(permissionId);
     setSelectedPermissions((prev) =>
-      prev.includes(permissionId)
-        ? prev.filter((id) => id !== permissionId)
-        : [...prev, permissionId],
+      prev.includes(strId)
+        ? prev.filter((id) => id !== strId)
+        : [...prev, strId],
     );
   };
 
@@ -361,7 +367,7 @@ export default function UserManagement() {
                   >
                     {roles.map((role, idx) => (
                       <option
-                        key={`role-${role.role_id}-${idx}`}
+                        key={role.role_id || `role-${idx}`}
                         value={role.role_id}
                       >
                         {role.role_name}
@@ -377,44 +383,43 @@ export default function UserManagement() {
                   Permissions for Selected Role
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {permissions.map((perm, idx) => {
-                    const isChecked = selectedPermissions.includes(
-                      perm.permission_id,
-                    );
-                    return (
-                      <label
-                        key={`perm-${perm.permission_id}-${idx}`}
-                        className={`flex items-start gap-3 p-3 rounded cursor-pointer transition-all border ${
-                          isChecked
-                            ? "bg-teal-50 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700"
-                            : "border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700/50"
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() =>
-                            handleTogglePermission(perm.permission_id)
-                          }
-                          className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <p
-                            className={`text-sm font-medium ${
-                              isChecked
-                                ? "text-teal-700 dark:text-teal-300"
-                                : "text-slate-700 dark:text-slate-300"
-                            }`}
-                          >
-                            {perm.description}
-                          </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
-                            {perm.permission_key}
-                          </p>
-                        </div>
-                      </label>
-                    );
-                  })}
+                  {permissions
+                    .filter((perm) => perm.permission_id) // Only show permissions with valid IDs
+                    .map((perm) => {
+                      const permKey = String(perm.permission_id);
+                      const isChecked = selectedPermissions.includes(permKey);
+                      return (
+                        <label
+                          key={permKey}
+                          className={`flex items-start gap-3 p-3 rounded cursor-pointer transition-all border ${
+                            isChecked
+                              ? "bg-teal-50 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700"
+                              : "border-slate-200 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700/50"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => handleTogglePermission(permKey)}
+                            className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <p
+                              className={`text-sm font-medium ${
+                                isChecked
+                                  ? "text-teal-700 dark:text-teal-300"
+                                  : "text-slate-700 dark:text-slate-300"
+                              }`}
+                            >
+                              {perm.description}
+                            </p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                              {perm.permission_key}
+                            </p>
+                          </div>
+                        </label>
+                      );
+                    })}
                 </div>
               </div>
 

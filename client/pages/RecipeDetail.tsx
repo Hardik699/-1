@@ -118,6 +118,7 @@ export default function RecipeDetail() {
   const [selectedItemForVendor, setSelectedItemForVendor] =
     useState<RecipeItem | null>(null);
   const [vendorPrices, setVendorPrices] = useState<VendorPrice[]>([]);
+  const [selectedVendorId, setSelectedVendorId] = useState<string>("");
 
   // Quotation Form
   const [quotationForm, setQuotationForm] = useState({
@@ -630,9 +631,9 @@ export default function RecipeDetail() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                    {recipe.items?.map((item, idx) => (
+                    {recipe.items?.map((item) => (
                       <tr
-                        key={idx}
+                        key={item._id || item.rawMaterialId}
                         className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                       >
                         <td className="py-4 px-4">
@@ -844,9 +845,9 @@ export default function RecipeDetail() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                    {recipe.items?.map((item, idx) => (
+                    {recipe.items?.map((item) => (
                       <tr
-                        key={idx}
+                        key={item._id || item.rawMaterialId}
                         className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                       >
                         <td className="py-4 px-4">
@@ -1030,11 +1031,17 @@ export default function RecipeDetail() {
 
       {/* Change Vendor Modal */}
       {showChangeVendorModal && selectedItemForVendor && (
-        <Modal onClose={() => setShowChangeVendorModal(false)}>
-          <div className="bg-card rounded-lg max-w-2xl max-h-[600px] overflow-y-auto border border-slate-200 dark:border-slate-700">
+        <Modal
+          onClose={() => {
+            setShowChangeVendorModal(false);
+            setSelectedVendorId("");
+          }}
+        >
+          <div className="bg-card rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-700">
+            {/* Header */}
             <div className="p-6 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between sticky top-0 bg-card">
               <div>
-                <h2 className="text-xl font-semibold">
+                <h2 className="text-2xl font-bold">
                   Change Vendor - {selectedItemForVendor.rawMaterialName}
                 </h2>
                 <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
@@ -1042,152 +1049,239 @@ export default function RecipeDetail() {
                 </p>
               </div>
               <button
-                onClick={() => setShowChangeVendorModal(false)}
+                onClick={() => {
+                  setShowChangeVendorModal(false);
+                  setSelectedVendorId("");
+                }}
                 className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Current Item Information */}
-            <div className="p-6 border-b border-slate-200 dark:border-slate-700 bg-blue-50 dark:bg-blue-900/20">
-              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
-                Current Information
-              </h3>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
-                    Quantity
-                  </p>
-                  <p className="font-semibold text-slate-900 dark:text-white">
-                    {selectedItemForVendor.quantity}{" "}
-                    {selectedItemForVendor.unitName}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
-                    Current Price
-                  </p>
-                  <p className="font-semibold text-teal-600 dark:text-teal-400">
-                    ₹{selectedItemForVendor.price.toFixed(2)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
-                    Total Cost
-                  </p>
-                  <p className="font-semibold text-slate-900 dark:text-white">
-                    ₹{selectedItemForVendor.totalPrice.toFixed(2)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
-                    Current Vendor
-                  </p>
-                  <p className="font-semibold text-slate-900 dark:text-white">
-                    {selectedItemForVendor.vendorName || "-"}
-                  </p>
+            <div className="p-6 space-y-6">
+              {/* Current Item Information */}
+              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6 border border-blue-200 dark:border-blue-800">
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
+                  Current Information
+                </h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">
+                      Quantity
+                    </p>
+                    <p className="font-bold text-slate-900 dark:text-white text-lg">
+                      {selectedItemForVendor.quantity}{" "}
+                      <span className="text-sm">
+                        {selectedItemForVendor.unitName}
+                      </span>
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">
+                      Current Price
+                    </p>
+                    <p className="font-bold text-teal-600 dark:text-teal-400 text-lg">
+                      ₹{selectedItemForVendor.price.toFixed(2)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">
+                      Total Cost
+                    </p>
+                    <p className="font-bold text-slate-900 dark:text-white text-lg">
+                      ₹{selectedItemForVendor.totalPrice.toFixed(2)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">
+                      Current Vendor
+                    </p>
+                    <p className="font-bold text-slate-900 dark:text-white text-lg">
+                      {selectedItemForVendor.vendorName || "-"}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Vendor List */}
-            <div className="p-6 space-y-3">
-              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
-                Select New Vendor{" "}
-                {vendorPrices.length > 0 && `(${vendorPrices.length})`}
-              </h3>
+              {/* Vendor Selection */}
               {vendorPrices.length === 0 ? (
-                <div className="text-center py-8 text-slate-500 dark:text-slate-400">
-                  <p className="text-sm">
-                    No vendor history found for this raw material
-                  </p>
-                  <p className="text-xs mt-2">
+                <div className="text-center py-12 text-slate-500 dark:text-slate-400">
+                  <AlertCircle size={40} className="mx-auto mb-4 opacity-50" />
+                  <p className="text-lg font-medium">No vendor history found</p>
+                  <p className="text-sm mt-2">
                     This raw material has not been purchased from any vendor
                     yet.
                   </p>
                 </div>
               ) : (
-                vendorPrices.map((vendorPrice) => {
-                  const vendorDetails = vendors.find(
-                    (v) => v._id === vendorPrice.vendorId,
-                  );
-                  const isCurrentVendor =
-                    selectedItemForVendor.vendorId === vendorPrice.vendorId ||
-                    selectedItemForVendor.vendorName === vendorPrice.vendorName;
-                  return (
-                    <div
-                      key={`vendor-${vendorPrice.vendorId}`}
-                      className={`border rounded-lg p-4 cursor-pointer transition-all ${
-                        isCurrentVendor
-                          ? "border-teal-500 bg-teal-50 dark:bg-teal-900/20"
-                          : "border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50"
-                      }`}
-                      onClick={() => {
-                        handleChangeVendor(
-                          vendorPrice.vendorId,
-                          vendorPrice.price,
-                        );
-                      }}
+                <>
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-900 dark:text-white mb-3">
+                      Select New Vendor *
+                    </label>
+                    <select
+                      value={selectedVendorId}
+                      onChange={(e) => setSelectedVendorId(e.target.value)}
+                      className="w-full px-4 py-3 border-2 border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-medium focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-200 dark:focus:ring-teal-900"
                     >
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="flex-1">
-                          <p
-                            className={`font-semibold ${
-                              isCurrentVendor
-                                ? "text-teal-700 dark:text-teal-300"
-                                : "text-slate-900 dark:text-white"
-                            }`}
+                      <option value="">-- Select a vendor --</option>
+                      {vendorPrices.map((vendorPrice) => {
+                        const isCurrentVendor =
+                          selectedItemForVendor.vendorId ===
+                            vendorPrice.vendorId ||
+                          selectedItemForVendor.vendorName ===
+                            vendorPrice.vendorName;
+                        return (
+                          <option
+                            key={vendorPrice._id}
+                            value={vendorPrice.vendorId}
                           >
                             {vendorPrice.vendorName}
-                            {isCurrentVendor && (
-                              <span className="ml-2 text-xs bg-teal-600 text-white px-2 py-1 rounded">
-                                Current
-                              </span>
-                            )}
-                          </p>
-                          {vendorDetails?.contactPerson && (
-                            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                              Contact: {vendorDetails.contactPerson}
-                            </p>
-                          )}
-                          {vendorDetails?.email && (
-                            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                              {vendorDetails.email}
-                            </p>
-                          )}
-                          {vendorDetails?.phone && (
-                            <p className="text-sm text-slate-600 dark:text-slate-400">
-                              {vendorDetails.phone}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2 text-sm mt-3 pt-3 border-t border-slate-200 dark:border-slate-600">
-                        <div>
-                          <p className="text-xs text-slate-600 dark:text-slate-400">
-                            Price
-                          </p>
-                          <p className="font-semibold text-teal-600 dark:text-teal-400">
-                            ₹{vendorPrice.price.toFixed(2)}
-                          </p>
-                        </div>
-                        {vendorPrice.lastPurchaseDate && (
-                          <div>
-                            <p className="text-xs text-slate-600 dark:text-slate-400">
-                              Last Purchase
-                            </p>
-                            <p className="font-semibold text-slate-900 dark:text-white">
-                              {new Date(
-                                vendorPrice.lastPurchaseDate,
-                              ).toLocaleDateString()}
-                            </p>
-                          </div>
-                        )}
-                      </div>
+                            {isCurrentVendor ? " (Current)" : ""}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+
+                  {/* Selected Vendor Details */}
+                  {selectedVendorId && (
+                    <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-6 border border-green-200 dark:border-green-800">
+                      <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
+                        Vendor Details
+                      </h3>
+                      {vendorPrices
+                        .filter((vp) => vp.vendorId === selectedVendorId)
+                        .map((vendorPrice) => {
+                          const vendorDetails = vendors.find(
+                            (v) => v._id === vendorPrice.vendorId,
+                          );
+                          return (
+                            <div key={vendorPrice._id} className="space-y-4">
+                              <div>
+                                <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
+                                  Vendor Name
+                                </p>
+                                <p className="text-lg font-bold text-slate-900 dark:text-white">
+                                  {vendorPrice.vendorName}
+                                </p>
+                              </div>
+
+                              {vendorDetails && (
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                  {vendorDetails.contactPerson && (
+                                    <div>
+                                      <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
+                                        Contact Person
+                                      </p>
+                                      <p className="font-medium text-slate-900 dark:text-white">
+                                        {vendorDetails.contactPerson}
+                                      </p>
+                                    </div>
+                                  )}
+                                  {vendorDetails.email && (
+                                    <div>
+                                      <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
+                                        Email
+                                      </p>
+                                      <p className="font-medium text-slate-900 dark:text-white break-all">
+                                        {vendorDetails.email}
+                                      </p>
+                                    </div>
+                                  )}
+                                  {vendorDetails.phone && (
+                                    <div>
+                                      <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
+                                        Phone
+                                      </p>
+                                      <p className="font-medium text-slate-900 dark:text-white">
+                                        {vendorDetails.phone}
+                                      </p>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+
+                              <div className="border-t border-green-200 dark:border-green-800 pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                  <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
+                                    Unit Price
+                                  </p>
+                                  <p className="text-2xl font-bold text-teal-600 dark:text-teal-400">
+                                    ₹{vendorPrice.price.toFixed(2)}
+                                  </p>
+                                </div>
+                                {vendorPrice.lastPurchaseDate && (
+                                  <div>
+                                    <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">
+                                      Last Purchase Date
+                                    </p>
+                                    <p className="text-lg font-medium text-slate-900 dark:text-white">
+                                      {new Date(
+                                        vendorPrice.lastPurchaseDate,
+                                      ).toLocaleDateString("en-IN", {
+                                        year: "numeric",
+                                        month: "long",
+                                        day: "numeric",
+                                      })}
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className="border-t border-green-200 dark:border-green-800 pt-4">
+                                <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">
+                                  New Total Cost
+                                </p>
+                                <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+                                  ₹
+                                  {(
+                                    vendorPrice.price *
+                                    selectedItemForVendor.quantity
+                                  ).toFixed(2)}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })}
                     </div>
-                  );
-                })
+                  )}
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-3 pt-4">
+                    <Button
+                      onClick={() => {
+                        const selectedVendor = vendorPrices.find(
+                          (vp) => vp.vendorId === selectedVendorId,
+                        );
+                        if (selectedVendor) {
+                          handleChangeVendor(
+                            selectedVendor.vendorId,
+                            selectedVendor.price,
+                          );
+                        }
+                      }}
+                      disabled={!selectedVendorId}
+                      variant="default"
+                      className="flex-1"
+                    >
+                      <Check size={16} className="mr-2" />
+                      Submit Change
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        setShowChangeVendorModal(false);
+                        setSelectedVendorId("");
+                      }}
+                      variant="outline"
+                      className="flex-1"
+                    >
+                      <X size={16} className="mr-2" />
+                      Cancel
+                    </Button>
+                  </div>
+                </>
               )}
             </div>
           </div>
