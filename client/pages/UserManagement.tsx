@@ -383,7 +383,7 @@ export default function UserManagement() {
                     const isChecked = selectedPermissions.includes(permKey);
                     return (
                       <label
-                        key={`perm-${permId}`}
+                        key={permKey}
                         className={`flex items-start gap-3 p-3 rounded cursor-pointer transition-all border ${
                           isChecked
                             ? "bg-teal-50 dark:bg-teal-900/30 border-teal-300 dark:border-teal-700"
@@ -394,7 +394,7 @@ export default function UserManagement() {
                           type="checkbox"
                           checked={isChecked}
                           onChange={() =>
-                            handleTogglePermission(permId)
+                            handleTogglePermission(permKey)
                           }
                           className="w-5 h-5 rounded border-2 border-teal-500 mt-0.5 flex-shrink-0 cursor-pointer accent-teal-500"
                         />
