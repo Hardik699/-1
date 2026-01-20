@@ -65,8 +65,14 @@ export default function UserManagement() {
 
     fetchUsers();
     fetchRoles();
-    fetchPermissions();
   }, [hasPermission, navigate]);
+
+  useEffect(() => {
+    // Fetch permissions for the selected role
+    if (formData.role_id) {
+      fetchPermissionsByRole(formData.role_id);
+    }
+  }, [formData.role_id]);
 
   const fetchUsers = async () => {
     try {
