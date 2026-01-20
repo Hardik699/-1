@@ -379,8 +379,8 @@ export default function UserManagement() {
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {permissions.map((perm, idx) => {
-                    const permId = perm.permission_id || idx;
-                    const isChecked = selectedPermissions.includes(permId);
+                    const permKey = String(perm.permission_id || `perm-${idx}`);
+                    const isChecked = selectedPermissions.includes(permKey);
                     return (
                       <label
                         key={`perm-${permId}`}
