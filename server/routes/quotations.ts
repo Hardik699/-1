@@ -61,13 +61,71 @@ export const handleGetQuotationsByRecipe: RequestHandler = async (req, res) => {
         ])
         .toArray();
 
+      // Enhance quotations with raw material and unit info
+      for (const quotation of quotations) {
+        const items = quotation.items || [];
+        const rawMaterialIds = items
+          .map((item: any) => new ObjectId(item.rawMaterialId))
+          .filter((id: any) => ObjectId.isValid(id));
+
+        if (rawMaterialIds.length > 0) {
+          const rawMaterials = await db
+            .collection("raw_materials")
+            .find({ _id: { $in: rawMaterialIds } })
+            .toArray();
+
+          const unitsIds = new Set<string>();
+          items.forEach((item: any) => {
+            if (item.unitId) unitsIds.add(item.unitId.toString());
+          });
+
+          const units = await db
+            .collection("units")
+            .find({
+              _id: { $in: Array.from(unitsIds).map((id) => new ObjectId(id)) },
+            })
+            .toArray();
+
+          quotation.items = items.map((item: any) => {
+            const rawMaterial = rawMaterials.find(
+              (rm) =>
+                rm._id.toString() ===
+                (typeof item.rawMaterialId === "string"
+                  ? item.rawMaterialId
+                  : item.rawMaterialId.toString()),
+            );
+            const unit = units.find(
+              (u) =>
+                u._id.toString() ===
+                (typeof item.unitId === "string"
+                  ? item.unitId
+                  : item.unitId?.toString()),
+            );
+
+            return {
+              ...item,
+              rawMaterialName: rawMaterial?.name || item.rawMaterialName || "Unknown",
+              rawMaterialCode: rawMaterial?.code || item.rawMaterialCode || "-",
+              unitName: unit?.name || item.unitName || "-",
+            };
+          });
+        }
+      }
+
       console.log(`✅ Fetched ${quotations.length} quotations for recipe ${recipeId}`);
       res.json({ success: true, data: quotations || [] });
     } catch (aggregationError) {
       console.error("Aggregation error:", aggregationError);
       res
         .status(500)
-        .json({ success: false, message: "Error fetching quotations", error: aggregationError instanceof Error ? aggregationError.message : String(aggregationError) });
+        .json({
+          success: false,
+          message: "Error fetching quotations",
+          error:
+            aggregationError instanceof Error
+              ? aggregationError.message
+              : String(aggregationError),
+        });
     }
   } catch (error) {
     console.error("Error in quotations handler:", error);
