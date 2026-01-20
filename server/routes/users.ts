@@ -335,3 +335,52 @@ export const handleGetPermissions: RequestHandler = async (req, res) => {
     });
   }
 };
+
+/**
+ * Get permissions for a specific role
+ */
+export const handleGetPermissionsByRole: RequestHandler = async (req, res) => {
+  try {
+    const { roleId } = req.params;
+
+    if (!roleId) {
+      return res.status(400).json({
+        success: false,
+        message: "Role ID is required",
+      });
+    }
+
+    const db = getDB();
+    if (!db) {
+      return res.status(503).json({
+        success: false,
+        message: "Database connection lost",
+      });
+    }
+
+    // Get role permissions (links between role and permission)
+    const rolePermissions = await db
+      .collection("role_permissions")
+      .find({ role_id: parseInt(roleId) })
+      .toArray();
+
+    const permissionIds = rolePermissions.map((rp: any) => rp.permission_id);
+
+    // Get the actual permission details
+    const permissions = await db
+      .collection("permissions")
+      .find({ _id: { $in: permissionIds } })
+      .toArray();
+
+    res.json({
+      success: true,
+      data: permissions,
+    });
+  } catch (error) {
+    console.error("Error getting permissions by role:", error);
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
