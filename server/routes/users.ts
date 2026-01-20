@@ -369,7 +369,7 @@ export const handleGetPermissionsByRole: RequestHandler = async (req, res) => {
     // Get the actual permission details
     const permissions = await db
       .collection("permissions")
-      .find({ _id: { $in: permissionIds } })
+      .find({ permission_id: { $in: permissionIds } })
       .toArray();
 
     res.json({
